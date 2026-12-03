@@ -1,7 +1,7 @@
 # SigmaOS-SigmaOS-apt-mark Component Wiki
 
 ## Overview
-SigmaOS-SigmaOS-apt-mark provides Package mark-state database (auto/manual/hold) with file persistence, inspired by Debian apt-mark. for the SigmaOS operating system. It demonstrates the subsystem and integration within the SigmaOS ecosystem, following the principles of clear abstraction and deterministic initialization.
+SigmaOS-SigmaOS-apt-mark provides Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
 
 ## Principles
 - Single Responsibility

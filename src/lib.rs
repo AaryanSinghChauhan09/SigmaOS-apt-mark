@@ -1,6 +1,6 @@
 //! SigmaOS-apt-mark — package mark-state database.
 //!
-//! Inspired by Debian/Ubuntu `apt-mark`: tracks per-package install marks
+//! SigmaOS-native component`apt-mark`: tracks per-package install marks
 //! (`auto`, `manual`, `hold`) so the package manager can distinguish
 //! user-requested packages from automatically-pulled dependencies, and can
 //! hold packages against upgrade/removal.

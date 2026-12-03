@@ -3,7 +3,7 @@ name = "SigmaOS-apt-mark"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "Package mark-state database (auto/manual/hold) with file persistence, inspired by Debian apt-mark."
+description = "Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component"
 upstream = []
 
 [contract]
