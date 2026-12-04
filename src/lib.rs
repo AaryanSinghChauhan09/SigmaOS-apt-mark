@@ -145,10 +145,7 @@ impl Marks {
 
     /// All marked packages as `(name, mark)` pairs.
     pub fn all(&self) -> Vec<(String, Mark)> {
-        self.inner
-            .iter()
-            .map(|(p, m)| (p.clone(), *m))
-            .collect()
+        self.inner.iter().map(|(p, m)| (p.clone(), *m)).collect()
     }
 
     fn load(&mut self) -> ComponentResult<()> {
@@ -172,7 +169,9 @@ impl Marks {
     }
 
     fn save(&self) -> ComponentResult<()> {
-        let Some(path) = &self.path else { return Ok(()) };
+        let Some(path) = &self.path else {
+            return Ok(());
+        };
         if let Some(parent) = path.parent() {
             if !parent.as_os_str().is_empty() {
                 fs::create_dir_all(parent)?;
