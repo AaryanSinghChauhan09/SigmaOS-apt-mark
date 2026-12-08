@@ -192,7 +192,7 @@ impl Marks {
 /// A handle to an initialised component instance.
 #[derive(Debug, Default)]
 pub struct Component {
-    marks: Marks,
+    marks: Option<Marks>,
 }
 
 impl Component {
@@ -203,29 +203,29 @@ impl Component {
 
     /// Initialise with an in-memory mark database.
     pub fn init(&mut self) -> ComponentResult<()> {
-        self.marks = Marks::new();
+        self.marks = Some(Marks::new());
         Ok(())
     }
 
     /// Initialise backed by `path`.
     pub fn init_at(&mut self, path: impl AsRef<Path>) -> ComponentResult<()> {
-        self.marks = Marks::open(path)?;
+        self.marks = Some(Marks::open(path)?);
         Ok(())
     }
 
     /// Returns `true` once initialised.
     pub fn is_ready(&self) -> bool {
-        true
+        self.marks.is_some()
     }
 
-    /// Access the underlying mark database.
-    pub fn marks(&self) -> &Marks {
-        &self.marks
+    /// Access the underlying mark database, if initialised.
+    pub fn marks(&self) -> Option<&Marks> {
+        self.marks.as_ref()
     }
 
-    /// Mutable access to the underlying mark database.
-    pub fn marks_mut(&mut self) -> &mut Marks {
-        &mut self.marks
+    /// Mutable access to the underlying mark database, if initialised.
+    pub fn marks_mut(&mut self) -> Option<&mut Marks> {
+        self.marks.as_mut()
     }
 }
 
