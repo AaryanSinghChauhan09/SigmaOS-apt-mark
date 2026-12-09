@@ -1,11 +1,12 @@
 //! SigmaOS-apt-mark — show and change automatic/manual/hold marks.
 //!
 //! `apt-mark [--file PATH] <command>`:
-//!   auto|manual|hold <pkg...>   set a mark
-//!   unmark <pkg...>             clear marks
-//!   show <pkg>                  show one package's mark
-//!   list [auto|manual|hold]     list marked packages
-//!   stats                       mark counts
+//!   auto|manual <pkg...>       set install mark
+//!   hold|unhold <pkg...>       set/clear hold (orthogonal to install mark)
+//!   unmark <pkg...>            clear all marks
+//!   show <pkg>                 show one package's marks
+//!   list [auto|manual|hold]    list marked packages
+//!   stats                      mark counts
 //!
 //! Database: `--file PATH`, `$SIGMAOS_APT_MARKS`, else
 //! `$XDG_STATE_HOME/sigmaos/apt-marks` (default `~/.local/state/...`).
@@ -25,11 +26,12 @@ fn usage() -> ! {
         "usage: apt-mark [--file PATH] <command>\n\
          \n\
          commands:\n\
-         \x20 auto|manual|hold <pkg...>   set a mark\n\
-         \x20 unmark <pkg...>             clear marks\n\
-         \x20 show <pkg>                  show one package's mark\n\
-         \x20 list [auto|manual|hold]     list marked packages\n\
-         \x20 stats                       mark counts"
+         \x20 auto|manual <pkg...>       set install mark\n\
+         \x20 hold|unhold <pkg...>       set/clear hold\n\
+         \x20 unmark <pkg...>            clear all marks\n\
+         \x20 show <pkg>                 show one package's marks\n\
+         \x20 list [auto|manual|hold]    list marked packages\n\
+         \x20 stats                      mark counts"
     );
     std::process::exit(2);
 }
@@ -83,15 +85,30 @@ fn main() -> ExitCode {
     };
 
     match cmd {
-        "auto" | "manual" | "hold" => {
+        "auto" | "manual" => {
             if rest.is_empty() {
                 usage();
             }
             for pkg in rest {
-                let r = match cmd {
-                    "auto" => db.mark_auto(pkg),
-                    "manual" => db.mark_manual(pkg),
-                    _ => db.mark_hold(pkg),
+                let r = if cmd == "auto" {
+                    db.mark_auto(pkg)
+                } else {
+                    db.mark_manual(pkg)
+                };
+                if let Err(e) = r {
+                    return fail(format!("{pkg}: {e}"));
+                }
+            }
+        }
+        "hold" | "unhold" => {
+            if rest.is_empty() {
+                usage();
+            }
+            for pkg in rest {
+                let r = if cmd == "hold" {
+                    db.mark_hold(pkg)
+                } else {
+                    db.unhold(pkg)
                 };
                 if let Err(e) = r {
                     return fail(format!("{pkg}: {e}"));
@@ -113,36 +130,50 @@ fn main() -> ExitCode {
                 Some(p) => p,
                 None => usage(),
             };
-            match db.get(pkg) {
-                Some(m) => println!("{pkg} {m}"),
-                None => println!("{pkg} (unmarked)"),
+            let st = db.state(pkg);
+            if st.install.is_none() && !st.hold {
+                println!("{pkg} (unmarked)");
+            } else {
+                if let Some(m) = st.install {
+                    println!("{pkg} {m}");
+                }
+                if st.hold {
+                    println!("{pkg} hold");
+                }
             }
         }
-        "list" => {
-            let mark = match rest.first().map(String::as_str) {
-                Some("auto") => Some(Mark::Auto),
-                Some("manual") => Some(Mark::Manual),
-                Some("hold") => Some(Mark::Hold),
-                Some(_) => usage(),
-                None => None,
-            };
-            match mark {
-                Some(m) => {
-                    for p in db.list(m) {
-                        println!("{p}");
-                    }
+        "list" => match rest.first().map(String::as_str) {
+            Some("auto") => {
+                for p in db.list(Mark::Auto) {
+                    println!("{p}");
                 }
-                None => {
-                    for (p, m) in db.all() {
+            }
+            Some("manual") => {
+                for p in db.list(Mark::Manual) {
+                    println!("{p}");
+                }
+            }
+            Some("hold") => {
+                for p in db.list_held() {
+                    println!("{p}");
+                }
+            }
+            Some(_) => usage(),
+            None => {
+                for (p, st) in db.all() {
+                    if let Some(m) = st.install {
                         println!("{p} {m}");
                     }
+                    if st.hold {
+                        println!("{p} hold");
+                    }
                 }
             }
-        }
+        },
         "stats" => {
             println!("auto: {}", db.list(Mark::Auto).len());
             println!("manual: {}", db.list(Mark::Manual).len());
-            println!("hold: {}", db.list(Mark::Hold).len());
+            println!("hold: {}", db.list_held().len());
         }
         _ => usage(),
     }

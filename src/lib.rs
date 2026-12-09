@@ -35,15 +35,14 @@ pub enum ComponentError {
 /// Result alias for component operations.
 pub type ComponentResult<T> = Result<T, ComponentError>;
 
-/// Install mark applied to a package.
+/// Install mark applied to a package — mutually exclusive, like apt's
+/// `Auto-Installed` extended_states flag (absent = manual).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Mark {
     /// Installed automatically as a dependency of another package.
     Auto,
     /// Explicitly requested by the user.
     Manual,
-    /// Pinned: excluded from automatic upgrade/removal.
-    Hold,
 }
 
 impl Mark {
@@ -51,7 +50,6 @@ impl Mark {
         match self {
             Mark::Auto => "auto",
             Mark::Manual => "manual",
-            Mark::Hold => "hold",
         }
     }
 
@@ -59,7 +57,6 @@ impl Mark {
         match s {
             "auto" => Some(Mark::Auto),
             "manual" => Some(Mark::Manual),
-            "hold" => Some(Mark::Hold),
             _ => None,
         }
     }
@@ -71,10 +68,21 @@ impl fmt::Display for Mark {
     }
 }
 
+/// Per-package mark state. `install` and `hold` are independent —
+/// Debian tracks them in separate places (extended_states vs dpkg
+/// status), so a package may be both manually installed and held.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct PackageState {
+    /// Auto/manual install mark, if any.
+    pub install: Option<Mark>,
+    /// Held against upgrade/removal.
+    pub hold: bool,
+}
+
 /// In-memory + on-disk package mark database.
 #[derive(Debug, Default)]
 pub struct Marks {
-    inner: BTreeMap<String, Mark>,
+    inner: BTreeMap<String, PackageState>,
     path: Option<PathBuf>,
 }
 
@@ -97,9 +105,10 @@ impl Marks {
         Ok(db)
     }
 
-    /// Apply `mark` to `package`, then persist if file-backed.
+    /// Apply install `mark` to `package`, preserving its hold flag,
+    /// then persist if file-backed.
     pub fn set(&mut self, package: &str, mark: Mark) -> ComponentResult<()> {
-        self.inner.insert(package.to_string(), mark);
+        self.inner.entry(package.to_string()).or_default().install = Some(mark);
         self.save()
     }
 
@@ -113,39 +122,66 @@ impl Marks {
         self.set(package, Mark::Auto)
     }
 
-    /// Convenience: mark a package `hold`.
+    /// Hold `package` against upgrade/removal, preserving its install
+    /// mark (hold is orthogonal to auto/manual, as in Debian).
     pub fn mark_hold(&mut self, package: &str) -> ComponentResult<()> {
-        self.set(package, Mark::Hold)
+        self.inner.entry(package.to_string()).or_default().hold = true;
+        self.save()
     }
 
-    /// Remove the mark for `package` (e.g. `apt-mark unhold`).
+    /// Release `package`'s hold, preserving its install mark.
+    pub fn unhold(&mut self, package: &str) -> ComponentResult<()> {
+        if let Some(st) = self.inner.get_mut(package) {
+            st.hold = false;
+            if st.install.is_none() {
+                self.inner.remove(package);
+            }
+        }
+        self.save()
+    }
+
+    /// Remove all marks for `package` (install mark and hold).
     pub fn clear(&mut self, package: &str) -> ComponentResult<()> {
         self.inner.remove(package);
         self.save()
     }
 
-    /// The mark for `package`, or `None` if unmarked.
+    /// The install mark for `package`, or `None` if unmarked.
     pub fn get(&self, package: &str) -> Option<Mark> {
-        self.inner.get(package).copied()
+        self.inner.get(package)?.install
+    }
+
+    /// The full mark state for `package`.
+    pub fn state(&self, package: &str) -> PackageState {
+        self.inner.get(package).copied().unwrap_or_default()
     }
 
     /// Whether `package` is held.
     pub fn is_held(&self, package: &str) -> bool {
-        self.get(package) == Some(Mark::Hold)
+        self.inner.get(package).is_some_and(|s| s.hold)
     }
 
-    /// Packages carrying `mark`, sorted by name.
+    /// Packages carrying install `mark`, sorted by name.
     pub fn list(&self, mark: Mark) -> Vec<String> {
         self.inner
             .iter()
-            .filter(|(_, m)| **m == mark)
+            .filter(|(_, s)| s.install == Some(mark))
             .map(|(p, _)| p.clone())
             .collect()
     }
 
-    /// All marked packages as `(name, mark)` pairs.
-    pub fn all(&self) -> Vec<(String, Mark)> {
-        self.inner.iter().map(|(p, m)| (p.clone(), *m)).collect()
+    /// Held packages, sorted by name.
+    pub fn list_held(&self) -> Vec<String> {
+        self.inner
+            .iter()
+            .filter(|(_, s)| s.hold)
+            .map(|(p, _)| p.clone())
+            .collect()
+    }
+
+    /// All marked packages as `(name, state)` pairs.
+    pub fn all(&self) -> Vec<(String, PackageState)> {
+        self.inner.iter().map(|(p, s)| (p.clone(), *s)).collect()
     }
 
     fn load(&mut self) -> ComponentResult<()> {
@@ -160,10 +196,15 @@ impl Marks {
             let pkg = parts.next().ok_or_else(|| {
                 ComponentError::Malformed(format!("line {}: missing package", n + 1))
             })?;
-            let mark = Mark::parse(state).ok_or_else(|| {
-                ComponentError::Malformed(format!("line {}: bad state {:?}", n + 1, state))
-            })?;
-            self.inner.insert(pkg.to_string(), mark);
+            let entry = self.inner.entry(pkg.to_string()).or_default();
+            if state == "hold" {
+                entry.hold = true;
+            } else {
+                let mark = Mark::parse(state).ok_or_else(|| {
+                    ComponentError::Malformed(format!("line {}: bad state {:?}", n + 1, state))
+                })?;
+                entry.install = Some(mark);
+            }
         }
         Ok(())
     }
@@ -178,11 +219,18 @@ impl Marks {
             }
         }
         let mut out = String::new();
-        for (pkg, mark) in &self.inner {
-            out.push_str(mark.as_str());
-            out.push('\t');
-            out.push_str(pkg);
-            out.push('\n');
+        for (pkg, st) in &self.inner {
+            if let Some(mark) = st.install {
+                out.push_str(mark.as_str());
+                out.push('\t');
+                out.push_str(pkg);
+                out.push('\n');
+            }
+            if st.hold {
+                out.push_str("hold\t");
+                out.push_str(pkg);
+                out.push('\n');
+            }
         }
         fs::write(path, out)?;
         Ok(())
@@ -246,6 +294,23 @@ mod tests {
     }
 
     #[test]
+    fn hold_is_orthogonal_to_install_mark() {
+        let mut db = Marks::new();
+        // Debian: a package can be manually installed AND held
+        db.mark_manual("kernel").unwrap();
+        db.mark_hold("kernel").unwrap();
+        assert_eq!(db.get("kernel"), Some(Mark::Manual));
+        assert!(db.is_held("kernel"));
+        // marking auto must not clear the hold either
+        db.mark_auto("kernel").unwrap();
+        assert!(db.is_held("kernel"));
+        // unhold preserves the install mark
+        db.unhold("kernel").unwrap();
+        assert_eq!(db.get("kernel"), Some(Mark::Auto));
+        assert!(!db.is_held("kernel"));
+    }
+
+    #[test]
     fn list_filters_by_mark() {
         let mut db = Marks::new();
         db.mark_auto("a").unwrap();
@@ -253,7 +318,11 @@ mod tests {
         db.mark_manual("c").unwrap();
         assert_eq!(db.list(Mark::Auto), vec!["a", "b"]);
         assert_eq!(db.list(Mark::Manual), vec!["c"]);
-        assert!(db.list(Mark::Hold).is_empty());
+        assert!(db.list_held().is_empty());
+        db.mark_hold("a").unwrap();
+        assert_eq!(db.list_held(), vec!["a"]);
+        // held package still appears under its install mark
+        assert_eq!(db.list(Mark::Auto), vec!["a", "b"]);
     }
 
     #[test]
@@ -264,10 +333,12 @@ mod tests {
             let mut db = Marks::open(&path).unwrap();
             db.mark_manual("vim").unwrap();
             db.mark_hold("kernel").unwrap();
+            db.mark_manual("kernel").unwrap(); // manual + hold coexist
         }
         let db = Marks::open(&path).unwrap();
         assert_eq!(db.get("vim"), Some(Mark::Manual));
-        assert_eq!(db.get("kernel"), Some(Mark::Hold));
+        assert_eq!(db.state("kernel").install, Some(Mark::Manual));
+        assert!(db.is_held("kernel"));
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -282,11 +353,13 @@ mod tests {
     }
 
     #[test]
-    fn clear_removes_mark() {
+    fn clear_removes_all_marks() {
         let mut db = Marks::new();
+        db.mark_manual("x").unwrap();
         db.mark_hold("x").unwrap();
         assert!(db.is_held("x"));
         db.clear("x").unwrap();
         assert_eq!(db.get("x"), None);
+        assert!(!db.is_held("x"));
     }
 }
