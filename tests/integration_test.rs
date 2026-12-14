@@ -108,6 +108,14 @@ fn env_var_selects_database() {
 }
 
 #[test]
+fn help_exits_zero_on_stdout() {
+    let o = run(&["--help"]);
+    assert_eq!(o.status.code(), Some(0));
+    assert!(stdout(&o).contains("usage: apt-mark"));
+    assert!(o.stderr.is_empty());
+}
+
+#[test]
 fn usage_errors_exit_nonzero() {
     // no command -> usage, exit 2
     let o = run(&[]);

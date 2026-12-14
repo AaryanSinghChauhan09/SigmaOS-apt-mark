@@ -21,19 +21,24 @@ fn fail(msg: impl std::fmt::Display) -> ExitCode {
     ExitCode::FAILURE
 }
 
+const USAGE: &str = "usage: apt-mark [--file PATH] <command>\n\
+     \n\
+     commands:\n\
+     \x20 auto|manual <pkg...>       set install mark\n\
+     \x20 hold|unhold <pkg...>       set/clear hold\n\
+     \x20 unmark <pkg...>            clear all marks\n\
+     \x20 show <pkg>                 show one package's marks\n\
+     \x20 list [auto|manual|hold]    list marked packages\n\
+     \x20 stats                      mark counts";
+
 fn usage() -> ! {
-    eprintln!(
-        "usage: apt-mark [--file PATH] <command>\n\
-         \n\
-         commands:\n\
-         \x20 auto|manual <pkg...>       set install mark\n\
-         \x20 hold|unhold <pkg...>       set/clear hold\n\
-         \x20 unmark <pkg...>            clear all marks\n\
-         \x20 show <pkg>                 show one package's marks\n\
-         \x20 list [auto|manual|hold]    list marked packages\n\
-         \x20 stats                      mark counts"
-    );
+    eprintln!("{USAGE}");
     std::process::exit(2);
+}
+
+fn help() -> ! {
+    println!("{USAGE}");
+    std::process::exit(0);
 }
 
 fn db_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
@@ -69,7 +74,7 @@ fn db_path(args: &[String]) -> Result<(PathBuf, Vec<String>), ExitCode> {
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        usage();
+        help();
     }
     let (path, rest) = match db_path(&args) {
         Ok(v) => v,
