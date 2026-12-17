@@ -11,6 +11,9 @@
 //! Database: `--file PATH`, `$SIGMAOS_APT_MARKS`, else
 //! `$XDG_STATE_HOME/sigmaos/apt-marks` (default `~/.local/state/...`).
 
+#![forbid(unsafe_code)]
+#![deny(clippy::all)]
+
 use std::path::PathBuf;
 use std::process::ExitCode;
 
