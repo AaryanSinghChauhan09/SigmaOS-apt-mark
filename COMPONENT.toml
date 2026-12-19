@@ -12,5 +12,5 @@ depends_on = []
 
 [maturity]
 status = "Implemented"
-test_evidence = "Compiles and passes AAA unit tests"
+test_evidence = "Compiles and passes AAA unit tests; tests/build-deb.sh PASS"
 next_milestone = "Integrate with SigmaOS package manager for auto/manual dependency tracking"
