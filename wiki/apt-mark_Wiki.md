@@ -1,50 +1,32 @@
-# SigmaOS-SigmaOS-apt-mark Component Wiki
+# SigmaOS-apt-mark Component Wiki
 
-## Overview
-SigmaOS-SigmaOS-apt-mark provides Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
+Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
 
-## Principles
-- Single Responsibility
-- SigmaOS-apt-mark Abstraction
-- Fail-Fast on SigmaOS-apt-mark Initialization Errors
-- Deterministic SigmaOS-apt-mark Setup
-- Clear Abstraction Over SigmaOS-apt-mark APIs
-- Composition over Inheritance for SigmaOS-apt-mark extensions
+## Component contract
 
-## Architecture
-SigmaOS-SigmaOS-apt-mark follows a SigmaOS-apt-mark pattern:
-- **SigmaOS-apt-mark Core**: Provides SigmaOS-apt-mark support, SigmaOS-apt-mark management, and SigmaOS-apt-mark tracking
-- **Management**: Supports SigmaOS-apt-mark management, SigmaOS-apt-mark configuration, and SigmaOS-apt-mark lifecycle
-- **Tracking**: Supports SigmaOS-apt-mark status, SigmaOS-apt-mark tracking, and SigmaOS-apt-mark lifecycle
-- **Error Handling**: Fail-fast on invalid SigmaOS-apt-mark configurations or unsupported SigmaOS-apt-mark types
+- **Provides:** component
+- **Maturity:** Implemented
+- **Language:** rust
 
-## API
-The component provides the following public APIs:
--  - Manage a SigmaOS-apt-mark by given configuration
--  - Register a SigmaOS-apt-mark by given name
--  - Get SigmaOS-apt-mark status and SigmaOS-apt-mark availability
--  - Track SigmaOS-apt-mark management and SigmaOS-apt-mark tracking
-- Error types for SigmaOS-apt-mark failure scenarios or unsupported SigmaOS-apt-mark types
+## Engineering principles
 
-## Test Structure (Arrange-Act-ASSERT)
-All tests follow the AAA pattern:
-1. **Arrange**: Set up test environment with specific SigmaOS-apt-mark configuration
-2. **Act**: Execute the code under test (SigmaOS-apt-mark init, SigmaOS-apt-mark management)
-3. **Assert**: Verify the expected SigmaOS-apt-mark results
+SigmaOS components follow fleet-wide rules: single responsibility,
+fail-fast errors, secure defaults, SOLID/GRASP, DRY/KISS/YAGNI,
+AAA + FIRST testing, SigmaOS identity only, GPL-3.0-or-later, and
+`#![forbid(unsafe_code)]` outside kernel/driver modules.
 
-Example:
+## Development & verification
 
+- Run the build/test/lint gates documented in `AGENTS.md` and `README.md`
+  before committing (e.g. `cargo build`, `cargo test`,
+  `cargo clippy -- -D warnings`, `cargo fmt --check` for Rust crates).
+- Agents must read `.agents/skills/sigmaos-apt-mark-maintenance/SKILL.md` before changing code, tests, manifests, or docs.
 
-## Development
-- Follows Rust best practices with 
-- SigmaOS-apt-mark initialization is best-effort; gracefully degrades on unsupported configurations
-- Comprehensive error types for all SigmaOS-apt-mark failure scenarios
-- Unit tests provided for SigmaOS-apt-mark management and configuration
-- Integration tests for full SigmaOS-apt-mark system with actual SigmaOS-apt-mark integration
+## See Also
 
-## TODO
-- Add support for additional SigmaOS-apt-mark types
-- Expand SigmaOS-apt-mark capabilities (SigmaOS-apt-mark features, SigmaOS-apt-mark configurations, SigmaOS-apt-mark tracking)
-- Add lifecycle features (SigmaOS-apt-mark tracking, SigmaOS-apt-mark lifecycle, SigmaOS-apt-mark propagation)
-- Create integration tests with actual SigmaOS-apt-mark systems and SigmaOS-apt-mark integration
-- Implement SigmaOS-apt-mark persistence and SigmaOS-apt-mark state management
+- [Home](Home.md)
+- [SigmaOS connector](https://github.com/AaryanSinghChauhan09/SigmaOS) — fleet registry and hub
+
+---
+
+*This page summarizes registry metadata; implementation status is established from the component repository's source, CI, and release evidence.*
