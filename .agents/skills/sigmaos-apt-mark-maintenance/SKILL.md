@@ -1,6 +1,6 @@
 ---
 name: sigmaos-apt-mark-maintenance
-description: Maintain SigmaOS-apt-mark (system): Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
+description: "Maintain SigmaOS-apt-mark (system): Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component"
 ---
 
 # SigmaOS-apt-mark Maintenance & Parity Skill
