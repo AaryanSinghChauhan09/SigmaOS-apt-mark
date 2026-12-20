@@ -16,7 +16,7 @@ Use this skill whenever modifying `SigmaOS-apt-mark` code, tests, manifests, or 
 | **Description** | Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component |
 | **Version** | 0.1.0 |
 | **Kind** | component |
-| **Category** | Utilities |
+| **Category** | Package Management |
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Not recorded |
@@ -44,9 +44,15 @@ Use this skill whenever modifying `SigmaOS-apt-mark` code, tests, manifests, or 
 
 ### 3.2 Component-Specific Rules
 
-### Component-Specific Rules
-<Add domain-specific rules for this component's area of operation.>
-
+### Debian-Specific Rules
+- **deb822 Compliance:** Preserve field ordering and continuation-line folding (space/tab) in `.sources` and control files; synthesize MD5sum/SHA1/SHA256/Size checksums cleanly.
+- **dpkg Parity:** Maintain differential test parity with dpkg 1.22 / apt 2.x; never use `SKIP` checksums in PKGBUILDs — replace with real `sha256sums`.
+- **Reproducible Builds:** Record SOURCE_DATE_EPOCH, snapshot.debian.org timestamps, and dpkg-query/apt-cache policy manifests; eliminate timestamp nondeterminism in ar/tar/squashfs/xorriso outputs.
+- **Rootfs Bootstrap:** Support cross-architecture rootfs bootstrapping via qemu-*-static user-mode staging when host != target architecture.
+- **debconf Protocol:** Implement frontend/backend wire protocol, selections store, question database; support template expansion and gettext.
+- **Clean-Room Packaging:** Build .deb packages in clean chroots (sbuild/pbuilder/mmdebstrap); mandatory lintian, piuparts, autopkgtest gates.
+- **Signed Archives:** Use signed-by keyrings; never use deprecated apt-key; manage trixie-sigmaos via reprepro/aptly with GPG-signed InRelease.
+- **Installer Parity:** Support declarative unattended preseed, automatic UEFI+BIOS detection, LUKS2 encryption, guided/manual partitioning; destructive ops default to --dry-run.
 
 ### 3.3 Build & Test Commands
 
@@ -63,7 +69,13 @@ Compare this component against open-source operating system equivalents. Never s
 
 | Competitor OS | Equivalent Feature | SigmaOS Status | Gap | Action |
 |---------------|-------------------|----------------|-----|--------|
-| GNU coreutils | CLI utilities | Multiple repos exist | `--json` output, deterministic exit codes | Add `--json` to all CLI tools |
+| dpkg 1.22 / apt 2.x (Debian trixie) | deb822 sources, .deb archive handling, package database | SigmaOS-dpkg, SigmaOS-apt exist | Differential test parity with dpkg 1.22 / apt 2.x | Maintain per-release dpkg/apt differential test parity |
+| debconf (Debian) | Frontend/backend wire protocol, selections store, question database | SigmaOS-debconf exists | template expansion + gettext integration | Complete debconf template expansion and gettext support |
+| mmdebstrap (Debian) | Debian-compatible rootfs bootstrap, cross-arch QEMU staging | SigmaOS-mmdebstrap exists | Live package installation in isolated disposable environment | Verify live package installation in disposable environment |
+| debian-installer / d-i (Debian) | Preseed unattended install, UEFI+BIOS, LUKS2 encryption | SigmaOS-live-installer exists | Full debian-installer parity for preseed and partitioning | Add LUKS2, UEFI+BIOS, and full preseed support |
+| live-build (Debian) | Reproducible live ISO build with SOURCE_DATE_EPOCH | SigmaOS-ISO exists | Deterministic squashfs/xorriso output, snapshot.debian.org pinning | Enforce reproducible builds with pinned timestamps |
+| pacman/libalpm (Arch) | Package install/remove, dependency resolution | SigmaOS-packages exists | Deterministic dependency planning | Complete dependency solver |
+| nix/nixpkgs | Declarative package manifests | Planned | No locked-input reproducible builds | Enforce locked inputs |
 
 ## 5. Verification Gate (before any commit)
 
