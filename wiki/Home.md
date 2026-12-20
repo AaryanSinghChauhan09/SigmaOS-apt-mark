@@ -1,6 +1,6 @@
 # SigmaOS-apt-mark
 
-Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
+set/clear auto/manual/hold marks and query mark state.
 
 ## Overview
 
