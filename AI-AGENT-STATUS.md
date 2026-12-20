@@ -11,13 +11,13 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 - **Implementation:** Rust crate — 2 source file(s), ~554 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs: regenerate agent skill with debian domain rules (2026-12-20)
+- **Last commit:** docs(readme): real usage docs replacing placeholder (was 'scope unclassified') (2026-12-20)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mark.git
-- **Unpushed commits:** 0
+- **Unpushed commits:** 4
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** component
