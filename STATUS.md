@@ -62,3 +62,25 @@ Architectural and reliability patterns inspired by mature open-source components
 1. Implement atomic, lockfile-guarded transactions with pre/post-transaction hooks and rollback snapshots (pacman/Nix pattern).
 2. Enforce cryptographic signature + SHA-256/BLAKE3 manifest verification across all build and install pipelines.
 3. Wire reproducible chroot/container builds and QEMU boot/install smoke tests into CI.
+
+## Debian-track readiness (agent guide)
+
+This component ships as a `sigmaos-*` `.deb` in the `trixie-sigmaos` apt
+overlay: `scripts/build-deb.sh` builds it, `tests/build-deb.sh` verifies
+control fields/payload, and the `deb-lintian` CI job gates on lintian
+errors. Open release gates before it is "ready to use" on installed
+systems:
+
+1. **Signed publish** — the `.deb` must be ingested into the
+   `trixie-sigmaos` reprepro suite by `SigmaOS-pkgs-deb`
+   (`publish-deb.sh`) with a maintainer-held GPG signing key
+   (`SIGMAOS_DEB_SIGN_KEY` from CI secrets, never committed).
+2. **Repo hosting** — the suite must be served over HTTPS and referenced
+   via `SIGMAOS_DEB_REPO_URL` when building the Debian live image.
+3. **Installed-system verification** — `apt install sigmaos-*` on a
+   clean trixie system; `piuparts` install/upgrade and `autopkgtest`
+   smoke (`--help`, exit codes) are still TODO in CI.
+4. **Parity upkeep** — keep differential tests vs the reference tool
+   current as Debian point releases land; bump `COMPONENT.toml`
+   `next_milestone` when a gate flips.
+
