@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-apt-mark
 - **Description:** Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
-- **Implementation:** Rust crate — 2 source file(s), ~546 LOC
+- **Implementation:** Rust crate — 2 source file(s), ~554 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** apt-mark: make hold orthogonal to auto/manual marks (2026-12-09)
+- **Last commit:** docs: regenerate agent skill with debian domain rules (2026-12-20)
 - **Working tree:** clean
 
 ## Connection status
@@ -43,3 +43,7 @@ Fleet-wide rules (apply to every change in this repo):
 - Never commit secrets/keys/tokens — env vars or a secret manager only.
 - Component docs live in the GitHub Wiki; this file is generated status,
   not prose documentation.
+- SigmaOS ships Arch-derived and Debian-derived (trixie) tracks. For
+  Debian-edition work follow the readiness gates in `STATUS.md`
+  (§4.1/§4.1a): d-i preseed parity, `--dry-run`-first destructive ops,
+  lintian/piuparts gates, signed `InRelease`, snapshot pinning.
