@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-apt-mark
 - **Description:** set/clear auto/manual/hold marks and query mark state
-- **Implementation:** Rust crate — 2 source file(s), ~554 LOC
+- **Implementation:** Rust — 3 source file(s), ~704 LOC + 3 shell script(s), ~208 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs(component): replace templated COMPONENT.toml description with real component description (2026-12-20)
+- **Last commit:** docs(skill): fill maintenance status fields (2026-12-21)
 - **Working tree:** clean
 
 ## Connection status
