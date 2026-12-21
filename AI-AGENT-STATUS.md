@@ -7,17 +7,17 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 ## Current working status
 
 - **Component:** SigmaOS-apt-mark
-- **Description:** Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
+- **Description:** set/clear auto/manual/hold marks and query mark state
 - **Implementation:** Rust crate — 2 source file(s), ~554 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** docs(readme): real usage docs replacing placeholder (was 'scope unclassified') (2026-12-20)
+- **Last commit:** docs(component): replace templated COMPONENT.toml description with real component description (2026-12-20)
 - **Working tree:** clean
 
 ## Connection status
 
 - **Origin:** https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mark.git
-- **Unpushed commits:** 4
+- **Unpushed commits:** 6
 - **Registry:** declared in COMPONENTS.toml
 - **Interconnect:** `tools-sigmaos.sh` present
 - **Provides:** component
