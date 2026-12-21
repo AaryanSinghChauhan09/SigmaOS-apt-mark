@@ -1,10 +1,10 @@
 # SigmaOS-apt-mark Component Wiki
 
-Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
+set/clear auto/manual/hold marks and query mark state
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `apt-mark`, `sigmaos-apt-mark`
 - **Maturity:** Implemented
 - **Language:** rust
 
