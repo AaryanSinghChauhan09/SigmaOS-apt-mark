@@ -19,7 +19,7 @@
 
 ## 2. Connection Status (SigmaOS Fleet Interconnectivity)
 
-- **Provides:** `apt-mark`, `sigmaos-apt-mark`
+- **Provides:** apt-mark, sigmaos-apt-mark
 - **Consolidation / Suite Status:** Consolidated into suite `apt` (`SigmaOS-daemon-apt`)
 - **Fleet Control Plane (`SigmaOS`):** `tools-sigmaos.sh` Present · `AGENTS.md` Present · `COMPONENTS.toml` Registered
 - **GitHub Wiki Staging (`wiki/`):** Present & Clean
