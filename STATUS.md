@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component
+- **Description:** set/clear auto/manual/hold marks and query mark state
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `SigmaOS-apt-mark` · Version `0.1.0` · Kind `package_manager` · Category `Package Management`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
