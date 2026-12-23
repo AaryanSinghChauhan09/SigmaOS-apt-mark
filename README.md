@@ -51,6 +51,12 @@ Ships as `sigmaos-apt-mark` in the `trixie-sigmaos` apt overlay — open
 release gates (signed publish, HTTPS hosting, installed-system
 verification) are tracked in `STATUS.md` "Debian-track readiness".
 
+## What's next
+
+- Declared next milestone: Integrate with SigmaOS package manager for auto/manual dependency tracking
+- Harden edge cases, extend differential tests against the reference behavior, and wire the component into the ISO image / dependent suites.
+- Agent entry points: `AGENTS.md` (rules), `STATUS.md` (current state + fleet connections), `COMPONENT.toml` (contract), `wiki/` (full docs).
+
 ## See Also
 
 - [SigmaOS-pkgs-deb](https://github.com/AaryanSinghChauhan09/SigmaOS-pkgs-deb) — overlay publish pipeline
