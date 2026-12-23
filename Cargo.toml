@@ -7,4 +7,8 @@ license = "GPL-3.0-or-later"
 repository = "https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mark"
 
 [dependencies]
-thiserror = "2"
+bzip2 = "0.6"
+flate2 = "1"
+lz4_flex = "0.13"
+xz2 = "0.1"
+zstd = "0.13"
