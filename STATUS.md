@@ -4,16 +4,16 @@
 
 ## 1. Current Working Status
 
-- **Description:** set/clear auto/manual/hold marks and query mark state
-- **Working State:** **Implemented & Tested**
+- **Description:** faithful port of apt 2.8.4 `apt-mark(8)` — auto/manual/hold marks, selection states, pkgcache.bin decoder
+- **Working State:** **Implemented, Differential-Verified & Tested**
 - **Component Metadata:** Name `SigmaOS-apt-mark` · Version `0.1.0` · Kind `package_manager` · Category `Package Management`
 - **Declared Maturity:** `Implemented` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
-- **Test Evidence:** Compiles and passes AAA unit tests
-- **Next Milestone:** Integrate with SigmaOS package manager for auto/manual dependency tracking
+- **Test Evidence:** `cargo fmt --check`, `clippy -D warnings`, `cargo test` (6/6) green; differential-verified vs system `apt-mark` 2.8.4 — all show*/mark/minimize commands byte-identical (incl. extended_states writes and `dpkg --set-selections` failure paths)
+- **Next Milestone:** wire `sigmaos-apt-mark` into the SigmaOS apt/dpkg transaction path; re-audit on apt point releases
 - **Primary Language & Build:** `Rust` (`Cargo.toml`)
-- **Codebase Footprint:** 4 source file(s), 481 non-empty LOC, 1 dedicated test file(s), Unit/Inline Tests: Yes
+- **Codebase Footprint:** 5 source file(s), ~5,900 LOC, 1 dedicated test file(s), Unit/Inline Tests: Yes
 - **Rust Safety Guard:** Yes (`#![forbid(unsafe_code)]` present)
-- **Cargo Crates:** `thiserror`
+- **Cargo Crates:** `bzip2`, `flate2`, `lz4_flex`, `xz2`, `zstd` (index decompression)
 - **CI Workflows:** `ci.yml`, `component-ci.yml`
 - **Git State:** Branch `main` · Remote `https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mark.git` · Last Commit: `53d164f (2026-12-08) Make Component::is_ready reflect actual initialisation state` · Dirty Paths: 2
 

@@ -8,18 +8,30 @@
 
 ## Usage
 
+Faithful port of apt 2.8.4 `apt-mark(8)` — same commands, options, output,
+and exit codes as the reference tool.
+
 ```sh
-apt-mark auto|manual <pkg...>       # set install mark
-apt-mark hold|unhold <pkg...>   # set/clear hold
-apt-mark unmark <pkg...>        # clear all marks
-apt-mark show <pkg>             # show one package's marks
-apt-mark list [auto|manual|hold]# list marked packages
-apt-mark stats                  # mark counts
+apt-mark auto|manual pkg1 [pkg2 ...]   # mark packages auto/manual
+apt-mark minimize-manual               # mark deps of metapackages auto
+apt-mark hold|unhold pkg...            # set/clear dpkg hold
+apt-mark install|remove|deinstall|purge pkg...
+apt-mark showauto|showmanual           # list auto/manual packages
+apt-mark showhold|showinstall|showdeinstall|showpurge [pkg...]
+apt-mark markauto|unmarkauto pkg...    # obsolete compat commands
 ```
 
-Install marks (auto/manual) persist in the apt `extended_states` file;
-hold state is tracked separately (like dpkg's status hold flag) and
-prevents upgrades.
+Options: `-f/--file` (extended_states path), `-s` simulate, `-y`, `-v`,
+`-o` config overrides, `-c` config file, `--`, `--help`, `--version`.
+
+Package state is read from `pkgcache.bin` (cache format v16 decoder);
+when the binary cache is missing or stale the port falls back to parsing
+the dpkg status file plus apt `Packages` indices (all supported
+compressions). Auto/manual marks persist in the apt `extended_states`
+file; hold/install/remove selections are applied via
+`dpkg --set-selections` exactly like upstream `StateChanges::Save`.
+
+
 
 ## Build & Test
 

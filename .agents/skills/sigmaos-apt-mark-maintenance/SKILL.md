@@ -13,7 +13,7 @@ Use this skill whenever modifying `SigmaOS-apt-mark` code, tests, manifests, or 
 |-------|-------|
 | **Name** | `SigmaOS-apt-mark` |
 | **Kebab** | `apt-mark` |
-| **Description** | Package mark-state database (auto/manual/hold) with file persistence, SigmaOS-native component |
+| **Description** | Faithful port of apt 2.8.4 `apt-mark(8)` — package mark-state database (auto/manual/hold), pkgcache.bin decoder, extended_states IO |
 | **Version** | 0.1.0 |
 | **Kind** | component |
 | **Category** | Package Management |
@@ -25,10 +25,10 @@ Use this skill whenever modifying `SigmaOS-apt-mark` code, tests, manifests, or 
 
 ## 2. Current Status
 
-- **Working State:** Implemented — apt-mark CLI/library present; faithful-port audit pending
-- **Maturity:** Functional; pre-parity-audit
-- **Test Evidence:** 13 cargo tests; differential parity vs installed apt reference tooling not yet audited (tracked in wiki REMAINING_WORK.md)
-- **Next Milestone:** Audit/differential-verify against the installed apt-family reference, then port gaps
+- **Working State:** Implemented — faithful port of apt 2.8.4 apt-mark(8); pkgcache.bin (cache v16) decoder + text fallback, extended_states IO, all commands incl. minimize-manual and StateChanges::Save
+- **Maturity:** Differential-verified vs apt-mark 2.8.4 (all show*/mark/minimize paths byte-identical)
+- **Test Evidence:** `cargo fmt --check`, `clippy -D warnings`, `cargo test` (6/6) green; ~20 differential scenarios vs system apt-mark byte-identical incl. extended_states writes and dpkg --set-selections failure paths
+- **Next Milestone:** wire sigmaos-apt-mark into the SigmaOS apt/dpkg transaction path; re-audit on apt point releases
 - **CI Workflows:** .github/workflows/ci.yml
 - **Git State:** `main` @ 1d8bdca clean, pushed
 

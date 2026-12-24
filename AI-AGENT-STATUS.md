@@ -8,11 +8,11 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-apt-mark
 - **Description:** set/clear auto/manual/hold marks and query mark state
-- **Implementation:** Rust — 6 source file(s), ~6088 LOC + 3 shell script(s), ~209 LOC
+- **Implementation:** Rust — 5 source file(s), ~6126 LOC + 3 shell script(s), ~209 LOC
 - **Language:** rust · **Maturity:** Implemented
 - **Tests:** `tests/` present · **CI workflows:** 2
-- **Last commit:** build: commit Cargo.lock for --locked deb builds (2026-12-23)
-- **Working tree:** 6 uncommitted change(s)
+- **Last commit:** chore(cargo): add repository URL to package metadata (2026-12-23)
+- **Working tree:** 9 uncommitted change(s)
 
 ## Connection status
 
