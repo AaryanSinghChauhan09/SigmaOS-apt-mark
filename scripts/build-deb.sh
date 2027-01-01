@@ -89,7 +89,7 @@ Section: utils
 Priority: optional
 Depends: libc6
 Description: set/clear auto/manual/hold marks and query mark state
- set/clear auto/manual/hold marks and query mark state
+ SigmaOS component: set/clear auto/manual/hold marks and query mark state
 CTL
 
 PKG_DESC="$(sed -n 's/^Description: //p' "${STAGE}/DEBIAN/control" | head -1)"
