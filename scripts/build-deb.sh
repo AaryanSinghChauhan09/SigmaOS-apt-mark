@@ -61,7 +61,7 @@ trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "${STAGE}/DEBIAN" \
          "${STAGE}/usr/bin" \
          "${STAGE}/usr/share/doc/sigmaos-apt-mark"
-install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/apt-mark" \
+install -m 755 "target/${TARGET_SUBDIR}${PROFILE}/apt_mark" \
         "${STAGE}/usr/bin/sigmaos-apt-mark"
 install -m 644 debian/copyright \
         "${STAGE}/usr/share/doc/sigmaos-apt-mark/copyright"
