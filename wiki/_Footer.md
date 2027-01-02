@@ -1,0 +1,1 @@
+**SigmaOS-apt-mark** · [Repository](https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mark) · [Issues](https://github.com/AaryanSinghChauhan09/SigmaOS-apt-mark/issues) · [SigmaOS Wiki](https://github.com/AaryanSinghChauhan09/SigmaOS/wiki)
