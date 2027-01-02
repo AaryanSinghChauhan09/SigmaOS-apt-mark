@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 //! SigmaOS apt-mark — faithful port of apt 2.8.4 `apt-mark(8)`.
 //!
 //! Wires `pkgInitConfig` (builtin defaults + APT_CONFIG + apt.conf.d +
